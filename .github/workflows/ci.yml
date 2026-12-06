@@ -1,0 +1,18 @@
+name: ci
+on: [push]
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image
+        run: docker build -t notes-app .
+      - name: Start the stack
+        run: docker compose up -d
+      - name: Smoke test
+        run: |
+          sleep 5
+          curl -f localhost:5000/health
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs
