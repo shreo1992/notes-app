@@ -11,8 +11,9 @@ jobs:
         run: docker compose up -d
       - name: Smoke test
         run: |
-          sleep 5
-          curl -f localhost:5000/health
+          for i in {1..10}; do curl -fs localhost:5000/health && break || sleep 3; done
+          curl -fs -X POST localhost:5000/notes -H "Content-Type: application/json" -d '{"text":"ci note"}'
+          curl -fs localhost:5000/notes | grep "ci note"
       - name: Show logs on failure
         if: failure()
         run: docker compose logs
